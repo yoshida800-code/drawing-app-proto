@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>足場の図面（試作）シンワキャッチャーAタイプ専用</title>
+  <meta name="description" content="シンワキャッチャーAタイプ専用 足場の平面図を作る試作アプリ">
+  <meta name="theme-color" content="#1f4e79">
+  <!-- ホーム画面に追加（iPhone） -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="足場平面図">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="title">足場の図面 <small>試作</small></div>
+    <div class="badge-system" title="このアプリが使う足場">シンワキャッチャーAタイプ専用</div>
+  </header>
+
+  <main>
+    <!-- ① 写真 -->
+    <section id="scr-photo" class="screen active" aria-label="写真">
+      <h2><span class="num">①</span> メモの写真</h2>
+      <p class="hint">手書きのメモを写真にとってください。</p>
+      <label class="bigbtn primary">📷 写真をとる
+        <input id="in-camera" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="bigbtn">🖼 写真をえらぶ
+        <input id="in-photo" type="file" accept="image/*" hidden>
+      </label>
+      <button id="btn-sample" class="bigbtn accent">📝 見本で試す（L字の家）</button>
+      <button id="btn-manual" class="bigbtn ghost">写真なしで入れる</button>
+      <div class="infobox">
+        <b>この試作でできること</b>
+        <ul>
+          <li>足場は<b>シンワキャッチャーAタイプ</b>だけ</li>
+          <li>柱の間隔（スパン）は <b>1,800・1,200・900・600</b>。1,500は使いません</li>
+          <li>四角・L字の家。1階・2階・3階を面ごとに。配管などをよけます</li>
+          <li>写真の文字は自動では読みません（見本は読んだ後の状態です）</li>
+        </ul>
+      </div>
+      <div id="resume-box" class="infobox" hidden>
+        前回の図面が残っています。<button id="btn-resume" class="smallbtn">続きを開く</button>
+      </div>
+    </section>
+
+    <!-- ② 確かめる -->
+    <section id="scr-trace" class="screen" aria-label="確かめる">
+      <h2><span class="num">②</span> 確かめる</h2>
+      <div id="ocr-note" class="warnbox" hidden>文字は自動で読みません。写真を見ながら下の欄に数字を入れてください。分からない欄は空けたままでOK。あとでチャットで聞きます。</div>
+      <div id="photo-wrap" class="photo-wrap">
+        <div id="photo-inner" class="photo-inner">
+          <img id="photo" alt="メモの写真">
+          <svg id="photo-overlay" class="overlay" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div class="zoomrow">
+        <button type="button" class="smallbtn" data-pz="-1" aria-label="写真を小さく">－</button>
+        <span>写真の大きさ</span>
+        <button type="button" class="smallbtn" data-pz="1" aria-label="写真を大きく">＋</button>
+        <span class="legend-chip read">読めた</span><span class="legend-chip assumed">目安</span><span class="legend-chip unreadable">読めない</span>
+      </div>
+
+      <form id="trace-form" class="form" autocomplete="off">
+        <div class="field"><label>お客様名（見本は架空）</label><input name="siteName" placeholder="例：試作 花巻様邸"><span class="st" data-st="siteName"></span></div>
+
+        <div class="field">
+          <label>家の形</label>
+          <div class="seg" role="radiogroup" aria-label="家の形">
+            <label><input type="radio" name="shapeType" value="rect" checked><span>▭ 四角</span></label>
+            <label><input type="radio" name="shapeType" value="L"><span>┗ L字</span></label>
+          </div>
+          <span class="st" data-st="shape"></span>
+        </div>
+        <div class="field"><label>東西の長さ（北の壁 全体）mm</label><input name="W" inputmode="numeric" placeholder="例：11100"><span class="st" data-st="W"></span></div>
+        <div class="field"><label>南北の長さ（東の壁 全体）mm</label><input name="D" inputmode="numeric" placeholder="例：8100"><span class="st" data-st="D"></span></div>
+        <div id="l-fields">
+          <div class="field"><label>欠けている角</label>
+            <select name="cut"><option value="SW">南西（左下）</option><option value="SE">南東（右下）</option><option value="NW">北西（左上）</option><option value="NE">北東（右上）</option></select></div>
+          <div class="field"><label>欠けた所の東西 mm</label><input name="cutW" inputmode="numeric" placeholder="例：4820"><span class="st" data-st="cutW"></span></div>
+          <div class="field"><label>欠けた所の南北 mm</label><input name="cutD" inputmode="numeric" placeholder="例：3600"><span class="st" data-st="cutD"></span></div>
+        </div>
+
+        <div class="field">
+          <label>形の確認（面の名前 A・B・C…）<span class="st" data-st="floors"></span></label>
+          <div id="shape-preview" class="shape-preview"></div>
+          <p id="shape-msg" class="hint"></p>
+          <table id="edge-table" class="edge-table"></table>
+          <div class="allfloors">まとめて：
+            <button type="button" class="smallbtn" data-allfloor="1">全部1階</button>
+            <button type="button" class="smallbtn" data-allfloor="2">全部2階</button>
+            <button type="button" class="smallbtn" data-allfloor="3">全部3階</button>
+          </div>
+        </div>
+
+        <div class="field"><label>壁から足場まで（離れ）mm</label><input name="hanare" inputmode="numeric" placeholder="空けておくと聞きます（目安900）"><span class="st" data-st="hanare"></span>
+          <label class="check"><input type="checkbox" name="hanareAssumed"> だいたいの数（現場で確かめる）</label></div>
+
+        <div class="field"><label>よけたい物（配管など）</label><span class="st" data-st="obstacle"></span>
+          <div class="row2">
+            <select name="obEdge" aria-label="どの面"></select>
+            <input name="obName" placeholder="名前（無ければ空けておく）">
+          </div>
+          <div class="row2">
+            <input name="obFrom" inputmode="numeric" placeholder="端から mm">
+            <input name="obWidth" inputmode="numeric" placeholder="幅 mm">
+          </div>
+          <p id="ob-hint" class="hint small"></p>
+        </div>
+
+        <div class="field"><label>階段</label><span class="st" data-st="stair"></span>
+          <div class="row2">
+            <select name="stairEdge" aria-label="階段の面"></select>
+            <select name="stairPos" aria-label="階段の位置"></select>
+          </div>
+        </div>
+        <p class="hint">足場：<b>シンワキャッチャーAタイプ</b>（変えられません）</p>
+        <button type="submit" class="bigbtn primary">③ 図面をつくる →</button>
+      </form>
+    </section>
+
+    <!-- ③ 図面＋チャット -->
+    <section id="scr-draw" class="screen" aria-label="図面とチャット">
+      <h2><span class="num">③</span> 図面</h2>
+      <div class="toolbar">
+        <button class="smallbtn" data-z="-1" aria-label="小さく">－</button>
+        <button class="smallbtn" data-z="0">全体</button>
+        <button class="smallbtn" data-z="1" aria-label="大きく">＋</button>
+        <span class="spacer"></span>
+        <button id="btn-png" class="smallbtn save" disabled>画像で保存</button>
+        <button id="btn-svg" class="smallbtn" disabled>SVG</button>
+      </div>
+      <div id="drawing" class="drawing" aria-label="足場の平面図"></div>
+      <details id="issues" class="issues" open>
+        <summary>確かめること <span id="issue-count"></span></summary>
+        <ul id="issue-list"></ul>
+      </details>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <div id="quick" class="quick"></div>
+      <form id="chat-form" class="chatbar">
+        <input id="chat-in" placeholder="例：北面を900一つ増やす" enterkeyhint="send" autocomplete="off">
+        <button class="sendbtn" type="submit">送る</button>
+      </form>
+      <p class="hint small">下のボタンを押すだけでも直せます</p>
+      <div class="examples">
+        <button class="chip ex">北面を900一つ増やす</button>
+        <button class="chip ex">東面を1200中心に</button>
+        <button class="chip ex">階段をA面の中央へ</button>
+        <button class="chip ex">E面を2階に</button>
+        <button class="chip ex">元に戻す</button>
+        <button class="chip ex">ヘルプ</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-go="scr-photo" class="active"><b>①</b> 写真</button>
+    <button data-go="scr-trace"><b>②</b> 確かめる</button>
+    <button data-go="scr-draw"><b>③</b> 図面</button>
+  </nav>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
