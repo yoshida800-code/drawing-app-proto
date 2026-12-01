@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- e2e_smoke.sh から開く：② の壁の表を、指で押すのと同じイベントで操作して結果を書き出す（テスト専用） -->
+<meta charset="utf-8">
+<iframe id="f" src="../index.html?nosw" style="width:390px;height:800px"></iframe>
+<pre id="out"></pre>
+<script>
+const f = document.getElementById('f');
+const log = [];
+f.onload = () => setTimeout(() => {
+  const d = f.contentDocument;
+  const $ = (s) => d.querySelector(s);
+  const rows = () => d.querySelectorAll('.wrow');
+  const fire = (el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+  $('#btn-manual').click();
+  d.querySelector('[data-tpl="totsu"]').click();
+  log.push('rows_totsu=' + rows().length);
+  // 1本ずつ長さを入れる（入れている間、表は作り直さない）。最後の1本は空けて計算させる
+  const L = [4800, 2400, 3000, 6000, 10800, 6000, 3000, null];
+  const inputs = [...rows()].map((r) => r.querySelector('[data-k=len]'));
+  inputs.forEach((inp, i) => { if (L[i]) fire(inp, L[i]); });
+  log.push('same_inputs=' + inputs.every((x) => x.isConnected));
+  log.push('msg=' + $('#shape-msg').textContent);
+  $('#trace-form').requestSubmit();
+  log.push('needs_length_confirmation=' + (!$('#submit-msg').hidden && $('#scr-trace').classList.contains('active')));
+  $('#btn-calc').click();
+  log.push('row8=' + rows()[7].querySelector('[data-k=len]').value);
+  log.push('letters=' + [...rows()].map((r) => r.querySelector('.no b').textContent).join(''));
+  d.querySelector('[data-allfloor="2"]').click();
+  fire(rows()[0].querySelector('[data-k=floor]'), '1');
+  rows()[2].querySelector('[data-act=ins]').click();
+  log.push('after_ins=' + rows().length);
+  rows()[3].querySelector('[data-act=del]').click();
+  log.push('after_del=' + rows().length + ' ok=' + !$('#shape-msg').classList.contains('errmsg'));
+  $('#btn-addob').click();
+  const ob = (k) => d.querySelector(`.obrow [data-k=${k}]`);
+  fire(ob('face'), 'D'); fire(ob('name'), '配管'); fire(ob('from'), '2000'); fire(ob('width'), '800');
+  $('#trace-form [name=hanare]').value = '900';
+  $('#trace-form').requestSubmit();
+  log.push('chat=' + [...d.querySelectorAll('.msg')].map((m) => m.textContent).join(' | '));
+  document.getElementById('out').textContent = log.join('\n');
+}, 800);
+</script>

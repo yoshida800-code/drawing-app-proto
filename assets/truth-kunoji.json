@@ -1,0 +1,219 @@
+{
+ "schema": "scaffold-memo-trace/1",
+ "image": {
+  "path": "assets/sample-memo-kunoji.png",
+  "width": 1080,
+  "height": 1440
+ },
+ "reader": {
+  "kind": "known",
+  "note": "tools/make_sample_memos.py で作った時の値（正解）。架空データ"
+ },
+ "siteName": {
+  "value": "見本2 ずれた家",
+  "status": "read",
+  "box": [
+   410,
+   50,
+   434,
+   84
+  ]
+ },
+ "north": {
+  "value": "up",
+  "status": "read"
+ },
+ "outline": {
+  "start": "北西の角から時計回り",
+  "edges": [
+   {
+    "dir": "E",
+    "len": 6300,
+    "floor": 2,
+    "status": "read",
+    "text": "6300",
+    "box": [
+     299,
+     396,
+     174,
+     68
+    ],
+    "note": ""
+   },
+   {
+    "dir": "S",
+    "len": 2700,
+    "floor": 2,
+    "status": "read",
+    "text": "2700",
+    "box": [
+     360,
+     527,
+     172,
+     67
+    ],
+    "note": ""
+   },
+   {
+    "dir": "E",
+    "len": 4200,
+    "floor": 1,
+    "status": "read",
+    "text": "4200",
+    "box": [
+     591,
+     546,
+     168,
+     71
+    ],
+    "note": ""
+   },
+   {
+    "dir": "S",
+    "len": 4800,
+    "floor": 1,
+    "status": "read",
+    "text": "4800",
+    "box": [
+     819,
+     734,
+     169,
+     68
+    ],
+    "note": ""
+   },
+   {
+    "dir": "W",
+    "len": 6300,
+    "floor": 1,
+    "status": "read",
+    "text": "6300",
+    "box": [
+     444,
+     923,
+     171,
+     71
+    ],
+    "note": ""
+   },
+   {
+    "dir": "N",
+    "len": 2700,
+    "floor": 1,
+    "status": "read",
+    "text": "2700",
+    "box": [
+     471,
+     792,
+     174,
+     69
+    ],
+    "note": ""
+   },
+   {
+    "dir": "W",
+    "len": 4200,
+    "floor": 2,
+    "status": "read",
+    "text": "4200",
+    "box": [
+     239,
+     826,
+     169,
+     73
+    ],
+    "note": "4500 を消して 4200 に書き直してある"
+   },
+   {
+    "dir": "N",
+    "len": 4800,
+    "floor": 2,
+    "status": "read",
+    "text": "4800",
+    "box": [
+     13,
+     585,
+     172,
+     68
+    ],
+    "note": ""
+   }
+  ],
+  "points_px": [
+   [
+    215,
+    493
+   ],
+   [
+    563,
+    493
+   ],
+   [
+    563,
+    642
+   ],
+   [
+    795,
+    642
+   ],
+   [
+    795,
+    907
+   ],
+   [
+    447,
+    907
+   ],
+   [
+    447,
+    758
+   ],
+   [
+    215,
+    758
+   ]
+  ]
+ },
+ "hanare": {
+  "value": 900,
+  "approx": false,
+  "status": "read",
+  "text": "離れ 900",
+  "box": [
+   130,
+   1240,
+   270,
+   78
+  ]
+ },
+ "obstacles": [
+  {
+   "edge": 4,
+   "from": 1500,
+   "fromSide": "E",
+   "width": 700,
+   "name": "給湯器",
+   "status": "read",
+   "text": "給湯器 東から1500 幅700",
+   "box": [
+    572,
+    950,
+    240,
+    150
+   ]
+  }
+ ],
+ "stair": {
+  "edge": 0,
+  "pos": "center",
+  "status": "read",
+  "text": "階段 北 まん中",
+  "box": [
+   216,
+   250,
+   341,
+   140
+  ]
+ },
+ "questions": []
+}

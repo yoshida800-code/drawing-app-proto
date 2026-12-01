@@ -1,0 +1,129 @@
+{
+ "schema": "scaffold-memo-trace/1",
+ "siteName": {
+  "value": null,
+  "status": "read"
+ },
+ "north": {
+  "value": "up",
+  "status": "read"
+ },
+ "outline": {
+  "start": "北西の角（左上）から時計回り",
+  "edges": [
+   {
+    "dir": "E",
+    "len": 9000,
+    "floor": 2,
+    "status": "read",
+    "text": "9000",
+    "box": [
+     352,
+     436,
+     146,
+     38
+    ],
+    "note": ""
+   },
+   {
+    "dir": "SE",
+    "len": 7800,
+    "floor": 2,
+    "status": "read",
+    "text": "7800",
+    "box": [
+     748,
+     644,
+     145,
+     40
+    ],
+    "note": "斜めの辺（東側）"
+   },
+   {
+    "dir": "W",
+    "len": 12000,
+    "floor": 2,
+    "status": "read",
+    "text": "12000",
+    "box": [
+     410,
+     896,
+     178,
+     42
+    ],
+    "note": ""
+   },
+   {
+    "dir": "N",
+    "len": 7200,
+    "floor": 2,
+    "status": "read",
+    "text": "7200",
+    "box": [
+     25,
+     664,
+     143,
+     38
+    ],
+    "note": ""
+   }
+  ],
+  "points_px": [
+   [
+    213,
+    523
+   ],
+   [
+    652,
+    523
+   ],
+   [
+    795,
+    870
+   ],
+   [
+    213,
+    872
+   ]
+  ]
+ },
+ "hanare": {
+  "value": 900,
+  "approx": true,
+  "status": "read",
+  "text": "離れ 900くらい",
+  "box": [
+   140,
+   1240,
+   400,
+   55
+  ]
+ },
+ "obstacles": [],
+ "stair": {
+  "edge": 2,
+  "pos": "center",
+  "status": "read",
+  "text": "階段 南 まん中",
+  "box": [
+   343,
+   963,
+   305,
+   107
+  ]
+ },
+ "questions": [
+  "「シンワ キャッチャーA」は邸名ですか？「邸」の字がないので、邸名としては入れていません。"
+ ],
+ "image": {
+  "path": "assets/sample-memo-daikei.png",
+  "width": 1080,
+  "height": 1440
+ },
+ "reader": {
+  "kind": "claude-cli",
+  "at": "2026-12-01T09:14:55+09:00",
+  "seconds": 10.5,
+  "note": "tools/trace_memo.py でローカルの CLI が読み取った結果（直していない）"
+ }
+}

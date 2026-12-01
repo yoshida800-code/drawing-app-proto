@@ -33,15 +33,25 @@
       <label class="bigbtn">🖼 写真をえらぶ
         <input id="in-photo" type="file" accept="image/*" hidden>
       </label>
-      <button id="btn-sample" class="bigbtn accent">📝 見本で試す（L字の家）</button>
       <button id="btn-manual" class="bigbtn ghost">写真なしで入れる</button>
+      <div class="samplebox">
+        <b>📝 見本で試す（架空の家）</b>
+        <div class="samplegrid">
+          <button class="bigbtn accent" data-sample="totsu">凸 凸字の家</button>
+          <button class="bigbtn accent" data-sample="kunoji">⌐ ずれた家（くの字）</button>
+          <button class="bigbtn accent" data-sample="daikei">⏢ 台形の家（斜め）</button>
+          <button class="bigbtn accent" data-sample="L">┓ L字の家（前の見本）</button>
+        </div>
+        <p class="hint small">見本の写真は、パソコンのAIで<b>前もって読み取った結果</b>を入れてあります。</p>
+      </div>
       <div class="infobox">
         <b>この試作でできること</b>
         <ul>
           <li>足場は<b>シンワキャッチャーAタイプ</b>だけ</li>
           <li>柱の間隔（スパン）は <b>1,800・1,200・900・600</b>。1,500は使いません</li>
-          <li>四角・L字の家。1階・2階・3階を面ごとに。配管などをよけます</li>
-          <li>写真の文字は自動では読みません（見本は読んだ後の状態です）</li>
+          <li>家の形は自由（四角・L字・凸字・ずれ・コの字など）。斜めの壁は仮の描き方</li>
+          <li>1階・2階・3階を面ごとに。配管などをよけます</li>
+          <li id="ai-note-pages">写真の<b>自動読み取りは、パソコンで動かす版だけ</b>。この公開ページでは、写真を見ながら辺を入れます</li>
         </ul>
       </div>
       <div id="resume-box" class="infobox" hidden>
@@ -52,7 +62,11 @@
     <!-- ② 確かめる -->
     <section id="scr-trace" class="screen" aria-label="確かめる">
       <h2><span class="num">②</span> 確かめる</h2>
-      <div id="ocr-note" class="warnbox" hidden>文字は自動で読みません。写真を見ながら下の欄に数字を入れてください。分からない欄は空けたままでOK。あとでチャットで聞きます。</div>
+      <div id="ocr-note" class="warnbox" hidden>この公開ページでは、写真の文字を自動で読みません。写真を見ながら、下の表に<b>壁を1本ずつ</b>入れてください。分からない所は空けたままでOK（あとで聞きます）。</div>
+      <div id="ai-box" class="infobox" hidden>
+        <button id="btn-ai" type="button" class="bigbtn primary">🤖 写真から読み取る（このパソコンのAI）</button>
+        <p id="ai-msg" class="hint small"></p>
+      </div>
       <div id="photo-wrap" class="photo-wrap">
         <div id="photo-inner" class="photo-inner">
           <img id="photo" alt="メモの写真">
@@ -63,54 +77,45 @@
         <button type="button" class="smallbtn" data-pz="-1" aria-label="写真を小さく">－</button>
         <span>写真の大きさ</span>
         <button type="button" class="smallbtn" data-pz="1" aria-label="写真を大きく">＋</button>
-        <span class="legend-chip read">読めた</span><span class="legend-chip assumed">目安</span><span class="legend-chip unreadable">読めない</span>
+        <label class="check small"><input type="checkbox" id="ov-toggle" checked> 読み取りを重ねる</label>
+        <span class="legend-chip read">読めた</span><span class="legend-chip assumed">目安・自信なし</span><span class="legend-chip unreadable">読めない</span>
+      </div>
+      <div id="read-box" class="readbox" hidden>
+        <b id="read-title">読み取りの結果</b>
+        <ul id="read-list"></ul>
       </div>
 
       <form id="trace-form" class="form" autocomplete="off">
         <div class="field"><label>お客様名（見本は架空）</label><input name="siteName" placeholder="例：試作 花巻様邸"><span class="st" data-st="siteName"></span></div>
 
         <div class="field">
-          <label>家の形</label>
-          <div class="seg" role="radiogroup" aria-label="家の形">
-            <label><input type="radio" name="shapeType" value="rect" checked><span>▭ 四角</span></label>
-            <label><input type="radio" name="shapeType" value="L"><span>┗ L字</span></label>
-          </div>
-          <span class="st" data-st="shape"></span>
-        </div>
-        <div class="field"><label>東西の長さ（北の壁 全体）mm</label><input name="W" inputmode="numeric" placeholder="例：11100"><span class="st" data-st="W"></span></div>
-        <div class="field"><label>南北の長さ（東の壁 全体）mm</label><input name="D" inputmode="numeric" placeholder="例：8100"><span class="st" data-st="D"></span></div>
-        <div id="l-fields">
-          <div class="field"><label>欠けている角</label>
-            <select name="cut"><option value="SW">南西（左下）</option><option value="SE">南東（右下）</option><option value="NW">北西（左上）</option><option value="NE">北東（右上）</option></select></div>
-          <div class="field"><label>欠けた所の東西 mm</label><input name="cutW" inputmode="numeric" placeholder="例：4820"><span class="st" data-st="cutW"></span></div>
-          <div class="field"><label>欠けた所の南北 mm</label><input name="cutD" inputmode="numeric" placeholder="例：3600"><span class="st" data-st="cutD"></span></div>
+          <label>家の形（ひな形をえらぶと、下の表に壁が入ります）</label>
+          <div class="tplgrid" id="tpl-grid"></div>
+          <div id="shape-preview" class="shape-preview"></div>
+          <p id="shape-msg" class="hint"></p>
+          <div id="calc-box"></div>
         </div>
 
         <div class="field">
-          <label>形の確認（面の名前 A・B・C…）<span class="st" data-st="floors"></span></label>
-          <div id="shape-preview" class="shape-preview"></div>
-          <p id="shape-msg" class="hint"></p>
-          <table id="edge-table" class="edge-table"></table>
-          <div class="allfloors">まとめて：
+          <label>壁の長さと向き（北西の角から右回り）</label>
+          <p class="hint small">左上の角から、時計の針と同じ向きに、壁を1本ずつ。<b>＋</b>で下に壁を足す、<b>✕</b>で消す。「面」は図面での名前です。</p>
+          <div id="walk-list" class="walk-list"></div>
+          <button type="button" id="btn-addrow" class="bigbtn ghost">＋ 壁を1本足す（いちばん下に）</button>
+          <div class="allfloors">階をまとめて：
             <button type="button" class="smallbtn" data-allfloor="1">全部1階</button>
             <button type="button" class="smallbtn" data-allfloor="2">全部2階</button>
             <button type="button" class="smallbtn" data-allfloor="3">全部3階</button>
           </div>
+          <p class="hint small">1本の壁の途中で階が変わるときは、壁を2本に分けて入れてください（図面では高い方の階で描きます）。</p>
         </div>
 
         <div class="field"><label>壁から足場まで（離れ）mm</label><input name="hanare" inputmode="numeric" placeholder="空けておくと聞きます（目安900）"><span class="st" data-st="hanare"></span>
           <label class="check"><input type="checkbox" name="hanareAssumed"> だいたいの数（現場で確かめる）</label></div>
 
-        <div class="field"><label>よけたい物（配管など）</label><span class="st" data-st="obstacle"></span>
-          <div class="row2">
-            <select name="obEdge" aria-label="どの面"></select>
-            <input name="obName" placeholder="名前（無ければ空けておく）">
-          </div>
-          <div class="row2">
-            <input name="obFrom" inputmode="numeric" placeholder="端から mm">
-            <input name="obWidth" inputmode="numeric" placeholder="幅 mm">
-          </div>
-          <p id="ob-hint" class="hint small"></p>
+        <div class="field"><label>よけたい物（配管・室外機など）</label><span class="st" data-st="obstacle"></span>
+          <div id="ob-list"></div>
+          <button type="button" id="btn-addob" class="bigbtn ghost">＋ よけたい物を足す</button>
+          <p class="hint small">「端から」は、その面の壁の角からの距離です。その間には柱を立てず、1,800でまたぎます。</p>
         </div>
 
         <div class="field"><label>階段</label><span class="st" data-st="stair"></span>
@@ -120,6 +125,7 @@
           </div>
         </div>
         <p class="hint">足場：<b>シンワキャッチャーAタイプ</b>（変えられません）</p>
+        <p id="submit-msg" class="errmsg" hidden></p>
         <button type="submit" class="bigbtn primary">③ 図面をつくる →</button>
       </form>
     </section>
@@ -152,6 +158,7 @@
         <button class="chip ex">東面を1200中心に</button>
         <button class="chip ex">階段をA面の中央へ</button>
         <button class="chip ex">E面を2階に</button>
+        <button class="chip ex">確認事項</button>
         <button class="chip ex">元に戻す</button>
         <button class="chip ex">ヘルプ</button>
       </div>

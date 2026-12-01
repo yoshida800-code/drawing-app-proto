@@ -1,0 +1,33 @@
+{
+ "read": "assets/trace-totsu.json",
+ "truth": "assets/truth-totsu.json",
+ "reader": {
+  "kind": "claude-cli",
+  "at": "2026-12-01T09:14:11+09:00",
+  "seconds": 25.7,
+  "note": "tools/trace_memo.py でローカルの CLI が読み取った結果（直していない）"
+ },
+ "schemaOk": true,
+ "schemaErrors": [],
+ "truthErrors": [],
+ "shapeOk": true,
+ "shapeProblems": [],
+ "ok": true,
+ "matched": {
+  "edges": true,
+  "floors": true,
+  "obstacles": true,
+  "stair": true,
+  "hanare": true
+ },
+ "diffs": [],
+ "notes": [
+  "邸名：読み取り （なし）・正解 見本1 凸の家"
+ ],
+ "readerQuestions": [
+  "邸名が書いてありません。「シンワ キャッチャーA」と「見本1 凸の家」は邸名ですか？",
+  "始点は本体2F部分の左上角にしました。1F張り出しの左上角から始める方がよいですか？",
+  "1F張り出しの上にある2Fの北壁（張り出しの奥にある4800の部分）にも足場は必要ですか？",
+  "室外機の出幅（壁から何mm出ているか）は書いてありません"
+ ]
+}

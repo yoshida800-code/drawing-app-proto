@@ -1,0 +1,34 @@
+{
+ "read": "assets/trace-kunoji.json",
+ "truth": "assets/truth-kunoji.json",
+ "reader": {
+  "kind": "claude-cli",
+  "at": "2026-12-01T09:14:44+09:00",
+  "seconds": 33.7,
+  "note": "tools/trace_memo.py でローカルの CLI が読み取った結果（直していない）"
+ },
+ "schemaOk": true,
+ "schemaErrors": [],
+ "truthErrors": [],
+ "shapeOk": true,
+ "shapeProblems": [],
+ "ok": true,
+ "matched": {
+  "edges": true,
+  "floors": true,
+  "obstacles": true,
+  "stair": true,
+  "hanare": true
+ },
+ "diffs": [],
+ "notes": [
+  "邸名：読み取り シンワ キャッチャーA・正解 見本2 ずれた家"
+ ],
+ "readerQuestions": [
+  "「シンワ キャッチャーA」は邸名ですか？それとも資材・機材の名前ですか？",
+  "段差の辺の2700と4200は数字の位置が辺から離れています。北側の段差（南へ下がる辺）が2700、その先の東へ進む辺が4200で合っていますか？",
+  "南西側の段差（北へ上がる辺）の2700は1F部分の中に書かれています。この辺の長さで合っていますか？",
+  "1Fと2Fの境目の線が描かれていません。左上のかたまりを2F、右下のかたまりを1Fとして各辺の階を決めましたが、合っていますか？",
+  "離れ900に「くらい・程度」は付いていないので approx=false としました。きっちり900でよいですか？"
+ ]
+}

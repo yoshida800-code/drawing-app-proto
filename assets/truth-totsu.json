@@ -1,0 +1,219 @@
+{
+ "schema": "scaffold-memo-trace/1",
+ "image": {
+  "path": "assets/sample-memo-totsu.png",
+  "width": 1080,
+  "height": 1440
+ },
+ "reader": {
+  "kind": "known",
+  "note": "tools/make_sample_memos.py で作った時の値（正解）。架空データ"
+ },
+ "siteName": {
+  "value": "見本1 凸の家",
+  "status": "read",
+  "box": [
+   410,
+   50,
+   372,
+   83
+  ]
+ },
+ "north": {
+  "value": "up",
+  "status": "read"
+ },
+ "outline": {
+  "start": "北西の角から時計回り",
+  "edges": [
+   {
+    "dir": "E",
+    "len": 4800,
+    "floor": 1,
+    "status": "read",
+    "text": "4800",
+    "box": [
+     416,
+     378,
+     166,
+     69
+    ],
+    "note": ""
+   },
+   {
+    "dir": "S",
+    "len": 2400,
+    "floor": 1,
+    "status": "read",
+    "text": "2400",
+    "box": [
+     657,
+     498,
+     167,
+     71
+    ],
+    "note": ""
+   },
+   {
+    "dir": "E",
+    "len": 3000,
+    "floor": 2,
+    "status": "read",
+    "text": "3000",
+    "box": [
+     623,
+     619,
+     175,
+     68
+    ],
+    "note": ""
+   },
+   {
+    "dir": "S",
+    "len": 6000,
+    "floor": 2,
+    "status": "read",
+    "text": "6000",
+    "box": [
+     819,
+     827,
+     179,
+     65
+    ],
+    "note": ""
+   },
+   {
+    "dir": "W",
+    "len": 10800,
+    "floor": 2,
+    "status": "read",
+    "text": "10800",
+    "box": [
+     397,
+     941,
+     201,
+     69
+    ],
+    "note": ""
+   },
+   {
+    "dir": "N",
+    "len": 6000,
+    "floor": 2,
+    "status": "read",
+    "text": "6000",
+    "box": [
+     10,
+     724,
+     173,
+     68
+    ],
+    "note": ""
+   },
+   {
+    "dir": "E",
+    "len": 3000,
+    "floor": 2,
+    "status": "read",
+    "text": "3000",
+    "box": [
+     204,
+     619,
+     177,
+     66
+    ],
+    "note": ""
+   },
+   {
+    "dir": "N",
+    "len": 2400,
+    "floor": 1,
+    "status": "read",
+    "text": "2400",
+    "box": [
+     177,
+     498,
+     166,
+     69
+    ],
+    "note": ""
+   }
+  ],
+  "points_px": [
+   [
+    376,
+    474
+   ],
+   [
+    634,
+    474
+   ],
+   [
+    634,
+    603
+   ],
+   [
+    795,
+    603
+   ],
+   [
+    795,
+    926
+   ],
+   [
+    215,
+    926
+   ],
+   [
+    215,
+    603
+   ],
+   [
+    376,
+    603
+   ]
+  ]
+ },
+ "hanare": {
+  "value": 900,
+  "approx": true,
+  "status": "assumed",
+  "text": "離れ 900くらい",
+  "box": [
+   130,
+   1240,
+   433,
+   82
+  ]
+ },
+ "obstacles": [
+  {
+   "edge": 3,
+   "from": 2000,
+   "fromSide": "N",
+   "width": 900,
+   "name": "室外機",
+   "status": "read",
+   "text": "室外機 北から2000 幅900",
+   "box": [
+    848,
+    644,
+    252,
+    150
+   ]
+  }
+ ],
+ "stair": {
+  "edge": 4,
+  "pos": "center",
+  "status": "read",
+  "text": "階段 南 まん中",
+  "box": [
+   332,
+   1024,
+   341,
+   130
+  ]
+ },
+ "questions": []
+}

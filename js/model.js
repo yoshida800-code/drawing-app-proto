@@ -24,6 +24,7 @@ export function newState() {
     hanareAssumed: false, // 離れが「目安」（現場で確認）
     obstacles: [], // {edge:'B', from: 辺の始点からの距離, width, name:'配管'}
     ignoreObstacles: [], // 「気にせず描く」を選んだ障害物の index
+    diagOk: false, // 斜めの壁を外側に直角でまわして描くことを了承した（仮）
     stair: { edge: null, pos: 'center', flip: false },
     faceRules: {}, // 辺ごと {prefer:1200, min:{900:1}, allowOdd:true}
     source: '', // 'sample' | 'photo' | 'manual'
@@ -106,6 +107,20 @@ export function buildEdges(shape) {
   return edges;
 }
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+
+/**
+ * 斜めの壁を直角にまわした所（仮）が、その辺の中に何mmあるか。shape.virtual = [[p0,p1],…]
+ */
+export function virtualLength(shape, e) {
+  if (!shape || !shape.virtual) return 0;
+  let t = 0;
+  for (const [a, b] of shape.virtual) {
+    const on = (p) => (e.p0[0] === e.p1[0] ? p[0] === e.p0[0] && p[1] >= Math.min(e.p0[1], e.p1[1]) && p[1] <= Math.max(e.p0[1], e.p1[1])
+      : p[1] === e.p0[1] && p[0] >= Math.min(e.p0[0], e.p1[0]) && p[0] <= Math.max(e.p0[0], e.p1[0]));
+    if (on(a) && on(b)) t += Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+  }
+  return t;
+}
 
 /** 面の呼び名（例「A面（北）」）。 */
 export function faceName(e) {
@@ -254,6 +269,25 @@ export function compute(state) {
   if (!stEdge) {
     const longest = [...edges].sort((a, b) => b.len - a.len)[0];
     questions.push({ id: 'stair', text: '階段をどの面に付けますか？（ふつうは長い面のまん中）', choices: [`階段を${longest.id}面の中央へ`, ...edges.filter((e) => e !== longest).slice(0, 2).map((e) => `階段を${e.id}面の中央へ`)] });
+  }
+
+  // 斜めの壁：試作では斜めの足場は描けないので、外側に直角でまわす（仮）。勝手に決めずに聞く
+  const diags = (state.shape && state.shape.diag) || [];
+  if (diags.length) {
+    // 斜めの壁から、近い方の足場までの距離の最大（目安）＝ 離れ ＋ |東西|×|南北|÷(|東西|＋|南北|)
+    const gap = Math.round((Math.max(...diags.map((d) => {
+      const ax = Math.abs(d.to[0] - d.from[0]), ay = Math.abs(d.to[1] - d.from[1]);
+      return (ax * ay) / (ax + ay);
+    })) + (state.hanareAll ?? HANARE_TARGET)) / 10) * 10;
+    const what = diags.map((d) => `斜めの壁 ${fmt(d.len)}`).join('・');
+    if (!state.diagOk) {
+      questions.push({
+        id: 'diag',
+        text: `${what}があります。この試作は斜めの足場を描けません。図面では、斜めの所を外側に直角でまわして描きます（仮・要確認）。壁から足場まで最大 約${fmt(gap)} あきます。これで描きますか？`,
+        choices: ['斜めは外側でまわす（仮）', '②で形を直す'],
+      });
+    }
+    issues.push({ level: 'warn', text: `${what}：外側に直角でまわした（仮）。壁から足場まで最大 約${fmt(gap)}（要確認）` });
   }
 
   const geom = faceGeometry(state, edges);

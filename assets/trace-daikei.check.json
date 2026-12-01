@@ -1,0 +1,30 @@
+{
+ "read": "assets/trace-daikei.json",
+ "truth": "assets/truth-daikei.json",
+ "reader": {
+  "kind": "claude-cli",
+  "at": "2026-12-01T09:14:55+09:00",
+  "seconds": 10.5,
+  "note": "tools/trace_memo.py でローカルの CLI が読み取った結果（直していない）"
+ },
+ "schemaOk": true,
+ "schemaErrors": [],
+ "truthErrors": [],
+ "shapeOk": true,
+ "shapeProblems": [],
+ "ok": true,
+ "matched": {
+  "edges": true,
+  "floors": true,
+  "obstacles": true,
+  "stair": true,
+  "hanare": true
+ },
+ "diffs": [],
+ "notes": [
+  "邸名：読み取り （なし）・正解 見本3 台形の家"
+ ],
+ "readerQuestions": [
+  "「シンワ キャッチャーA」は邸名ですか？「邸」の字がないので、邸名としては入れていません。"
+ ]
+}

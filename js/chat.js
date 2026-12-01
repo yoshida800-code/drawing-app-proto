@@ -7,13 +7,13 @@ import {
 const KANJI_NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 壱: 1, 弐: 2 };
 const DIR_OF = { 北: 'N', 東: 'E', 南: 'S', 西: 'W' };
 // 面の指定：「B面」「Bの」「北面」
-const FACE_RE = '([A-H]|北|東|南|西)';
+const FACE_RE = '([A-T]|北|東|南|西)';
 
 export function normalize(text) {
   return String(text)
     .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
     .replace(/[Ａ-Ｚａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .replace(/(^|[^A-Za-z])([a-h])(?=面|の|を|は|に)/g, (m, p, c) => p + c.toUpperCase())
+    .replace(/(^|[^A-Za-z])([a-t])(?=面|の|を|は|に)/g, (m, p, c) => p + c.toUpperCase())
     .replace(/[，,、]/g, (m, off, s) => (/\d/.test(s[off - 1] || '') && /\d/.test(s[off + 1] || '') ? '' : ' '))
     .replace(/[．。]/g, ' ')
     .replace(/ｍｍ|mm|ミリ/gi, '')
@@ -30,7 +30,7 @@ function toInt(s) {
 
 /** 「B」「北」→ 辺。方角が2つ以上の面に当たるときは聞き返す */
 function resolveFace(edges, tok) {
-  if (/^[A-H]$/.test(tok)) {
+  if (/^[A-T]$/.test(tok)) {
     const e = edges.find((x) => x.id === tok);
     return e ? { edge: e } : { ask: `${tok}面はありません。面は ${edges.map((x) => x.id).join('・')} です。` };
   }
@@ -65,6 +65,10 @@ export function parse(input, edges = []) {
   if (/(確認事項|要確認|確かめること)/.test(t) && t.length < 14) return { type: 'issues' };
 
   if (/1500/.test(t) && /(増|追加|足|入れ|中心|主体|使)/.test(t)) return badSpan(1500);
+
+  // 斜めの壁の扱い（仮）
+  if (/斜め/.test(t) && /(外側|まわ|回|直角|OK|よい|いい)/.test(t)) return { type: 'diagOk' };
+  if (/(形|辺)を?直/.test(t)) return { type: 'ask', reply: '② 確かめる の画面で、辺の向きと長さを直してください（下の「②」を押します）。' };
 
   // 階段の向き
   if (/階段.*(向き|上り|昇り|のぼり).*(逆|反対|反転)/.test(t)) return { type: 'stairFlip' };
@@ -153,7 +157,7 @@ export function parse(input, edges = []) {
     for (const h of hs) {
       const v = parseInt(h[2], 10);
       if (!h[1]) { all = v; continue; }
-      if (/^[A-H]$/.test(h[1])) {
+      if (/^[A-T]$/.test(h[1])) {
         const r = face(h[1]);
         if (r.ask) return { type: 'ask', reply: r.ask };
         set[r.edge.id] = v;
@@ -300,10 +304,15 @@ export function apply(state, cmd) {
       s.ignoreObstacles = [];
       return { state: s, changed: true, reply: `${cmd.name}を消しました。` };
     }
+    case 'diagOk': {
+      if (!(s.shape.diag || []).length) return { state, changed: false, reply: '斜めの壁はありません。' };
+      s.diagOk = true;
+      return { state: s, changed: true, reply: '斜めの壁は、外側に直角でまわして描きます（仮）。図面の「要確認」に入れました。' };
+    }
     case 'building': {
+      if (s.shape.type === 'poly') s.shape = { type: 'rect', W: null, D: null, cut: 'SW', cutW: null, cutD: null, points: null };
       if (cmd.W) s.shape.W = cmd.W;
       if (cmd.D) s.shape.D = cmd.D;
-      if (s.shape.type === 'poly') s.shape.type = 'rect';
       return { state: s, changed: true, reply: `建物の大きさを 東西${fmt(s.shape.W ?? '?')}・南北${fmt(s.shape.D ?? '?')} にしました。` };
     }
     case 'siteName': {

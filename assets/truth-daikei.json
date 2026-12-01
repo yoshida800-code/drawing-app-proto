@@ -1,0 +1,131 @@
+{
+ "schema": "scaffold-memo-trace/1",
+ "image": {
+  "path": "assets/sample-memo-daikei.png",
+  "width": 1080,
+  "height": 1440
+ },
+ "reader": {
+  "kind": "known",
+  "note": "tools/make_sample_memos.py で作った時の値（正解）。架空データ"
+ },
+ "siteName": {
+  "value": "見本3 台形の家",
+  "status": "read",
+  "box": [
+   410,
+   50,
+   438,
+   87
+  ]
+ },
+ "north": {
+  "value": "up",
+  "status": "read"
+ },
+ "outline": {
+  "start": "北西の角から時計回り",
+  "edges": [
+   {
+    "dir": "E",
+    "len": 9000,
+    "floor": 2,
+    "status": "read",
+    "text": "9000",
+    "box": [
+     342,
+     430,
+     173,
+     71
+    ],
+    "note": ""
+   },
+   {
+    "dir": "SE",
+    "len": 7800,
+    "floor": 2,
+    "status": "read",
+    "text": "7800",
+    "box": [
+     737,
+     638,
+     172,
+     69
+    ],
+    "note": ""
+   },
+   {
+    "dir": "W",
+    "len": 12000,
+    "floor": 2,
+    "status": "read",
+    "text": "12000",
+    "box": [
+     399,
+     890,
+     208,
+     71
+    ],
+    "note": ""
+   },
+   {
+    "dir": "N",
+    "len": 7200,
+    "floor": 2,
+    "status": "read",
+    "text": "7200",
+    "box": [
+     12,
+     660,
+     174,
+     67
+    ],
+    "note": ""
+   }
+  ],
+  "points_px": [
+   [
+    215,
+    526
+   ],
+   [
+    650,
+    526
+   ],
+   [
+    795,
+    874
+   ],
+   [
+    215,
+    874
+   ]
+  ]
+ },
+ "hanare": {
+  "value": 900,
+  "approx": true,
+  "status": "assumed",
+  "text": "離れ 900くらい",
+  "box": [
+   130,
+   1240,
+   426,
+   79
+  ]
+ },
+ "obstacles": [],
+ "stair": {
+  "edge": 2,
+  "pos": "center",
+  "status": "read",
+  "text": "階段 南 まん中",
+  "box": [
+   332,
+   960,
+   336,
+   131
+  ]
+ },
+ "questions": []
+}

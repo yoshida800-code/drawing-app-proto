@@ -1,6 +1,6 @@
 // SVG 平面図の描画（A4横・1/100、モデル寸法 29,700×21,000 mm をそのまま SVG 座標にする）
 import { SYMBOLS } from './symbols.js';
-import { DIR_JA, cornerBoard, faceName, posText, floorsOf, startDirOf } from './model.js';
+import { DIR_JA, cornerBoard, faceName, posText, floorsOf, startDirOf, virtualLength } from './model.js';
 import { fmt, SPANS, isOdd } from './span.js';
 
 export const SHEET = { w: 29700, h: 21000 };
@@ -141,9 +141,24 @@ export function renderSVG(state, layout, opts = {}) {
   const P = (p) => [p[0] + tx, p[1] + ty];
 
   // 建物（外壁外面）
+  const shp = state.shape || {};
   if (edges.length) {
-    const pts = edges.map((e) => P(e.p0));
+    const pts = (shp.original || edges.map((e) => e.p0)).map(P);
     body.push(`<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#000" stroke-width="${LW * 2}"/>`);
+    // 斜めの壁：直角にまわした線（仮）を灰の点線、斜めの長さを文字で
+    for (const [a, b] of shp.virtual || []) {
+      const A = P(a), B = P(b);
+      body.push(line(A[0], A[1], B[0], B[1], { color: '#888', w: LW * 2, dash: '120 80' }));
+    }
+    for (const d of shp.diag || []) {
+      const A = P(d.from), B = P(d.to);
+      let ang = (Math.atan2(B[1] - A[1], B[0] - A[0]) * 180) / Math.PI;
+      if (ang > 90) ang -= 180;
+      if (ang < -90) ang += 180;
+      const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+      const nx = -(B[1] - A[1]) / d.len, ny = (B[0] - A[0]) / d.len; // 内向き（時計回りでは進む向きの右）
+      body.push(text(mx + nx * 450, my + ny * 450, `斜めの壁 ${fmt(d.len)}`, { size: 300, color: '#1f4e79', weight: 'bold', rot: ang, baseline: 'middle' }));
+    }
     // 1階の部分と2階以上の部分の境目は描かない（辺ごとの階だけ）。辺の内側に「A 2階」
     for (const e of edges) {
       const a = P(e.p0), b = P(e.p1);
@@ -151,7 +166,8 @@ export function renderSVG(state, layout, opts = {}) {
       const inward = [-v[1], v[0]];
       const mid = [(a[0] + b[0]) / 2 + inward[0] * 550, (a[1] + b[1]) / 2 + inward[1] * 550];
       const fl = floorsOf(state, e.id);
-      const label = `${e.id} ${fl ? fl + '階' : '？階'}${e.convexStart && e.convexEnd ? '' : `（壁${fmt(e.len)}）`}`;
+      const vl = virtualLength(shp, e);
+      const label = `${e.id} ${fl ? fl + '階' : '？階'}${vl ? (e.len > vl ? `（壁${fmt(e.len - vl)}＋斜めの分・仮）` : '（斜めの分・仮）') : e.convexStart && e.convexEnd ? '' : `（壁${fmt(e.len)}）`}`;
       const vertical = e.dir === 'E' || e.dir === 'W';
       body.push(text(mid[0], mid[1] + (vertical ? 0 : 110), label, { size: 320, weight: 'bold', color: '#1f4e79', rot: vertical ? -90 : 0, baseline: vertical ? 'middle' : 'auto' }));
     }
@@ -265,7 +281,7 @@ export function renderSVG(state, layout, opts = {}) {
       const prevH = geom[(i - 1 + edges.length) % edges.length].hanare;
       const nextH = geom[(i + 1) % edges.length].hanare;
       // 入隅に接する辺は、外側の建物寸法の列が入隅で交差して読めなくなるので、建物の長さは辺の内側の文字にする（簡略化）
-      if (e.convexStart && e.convexEnd) body.push(dimChain(P(g0.p), g0.d, g0.out, [prevH, e.len, nextH], off + 750));
+      if (e.convexStart && e.convexEnd && !virtualLength(shp, e)) body.push(dimChain(P(g0.p), g0.d, g0.out, [prevH, e.len, nextH], off + 750));
     });
   } else {
     const cx = (region.x0 + region.x1) / 2;
@@ -324,6 +340,7 @@ export function renderSVG(state, layout, opts = {}) {
   if (stairFace && stairFace.stairN && ![2, 3].includes(stairFace.stairN)) kakunin.push('階段は仮の絵');
   if ((state.obstacles || []).length) kakunin.push('障害物の奥行き・高さ');
   if (edges.some((e) => !e.convexEnd)) kakunin.push('入隅600の踏板（未確認）');
+  if ((shp.diag || []).length) kakunin.push('斜めの壁は外側に直角でまわした（仮）');
   kakunin.push('角のツノ付き手摺の消去は未反映');
   kakunin.push('床高・断面は未作図');
   for (const i of layout.issues.filter((i) => i.level === 'block')) kakunin.push(i.text);
